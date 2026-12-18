@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ea">
+  <title>Outward — A space program</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ed542a'/%3E%3Cpath d='M2 34 33 5 23 34 20 23Z' fill='white'/%3E%3C/svg%3E">
+  <!-- styles -->
+  <!-- fonts -->
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="53" height="48" viewBox="0 0 53 48" aria-hidden="true">
+        <circle cx="25" cy="24" r="21" fill="var(--orange)"/>
+        <path d="M1 45 52 0 26 46l2-19Z" fill="var(--paper)"/>
+        <path d="M1 45 50 2 31 39l-1-17Z" fill="currentColor"/>
+      </svg>
+      OUTWARD
+    </div>
+    <div class="controls">
+      <time id="date"></time>
+      <button id="pause" data-action="pause" aria-label="Pause game"></button>
+      <button id="rate" data-action="rate" title="Change game speed">1×</button>
+      <button id="sound" data-action="sound" aria-label="Turn sound on"></button>
+      <button id="settings" data-action="settings" title="Game settings" aria-label="Game settings"></button>
+    </div>
+  </header>
+  <main>
+    <div class="column">
+      <section class="visual" aria-label="Mission telemetry">
+        <div class="plate">
+          <div id="scene"></div>
+          <div class="caption micro">
+            <span id="location"></span>
+            <span id="status"></span>
+          </div>
+        </div>
+        <div id="gauge">
+          <div class="row">
+            <span id="metric" class="micro"></span>
+            <span id="reading"></span>
+          </div>
+          <div class="track"><div id="level"></div></div>
+        </div>
+      </section>
+      <section class="history" aria-labelledby="log-heading">
+        <div class="section-head">
+          <h2 id="log-heading">Mission log</h2>
+          <button data-action="log" class="text-button" id="log-expand">View all</button>
+        </div>
+        <ol id="log" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+    </div>
+    <div class="column">
+      <section class="operations" aria-labelledby="objective">
+        <div id="phase" class="micro"></div>
+        <h1 id="objective"></h1>
+        <p id="brief"></p>
+        <div id="stats"></div>
+        <div id="options"></div>
+        <div id="action"></div>
+        <div id="auxiliary"></div>
+      </section>
+      <section id="research" aria-label="Research"></section>
+    </div>
+  </main>
+  <dialog aria-labelledby="settings-title" id="dialog">
+    <div class="section-head">
+      <h2 id="settings-title">Mission control</h2>
+      <button aria-label="Close" class="close" data-action="close">×</button>
+    </div>
+    <div id="dialog-content"></div>
+  </dialog>
+  <noscript>Outward needs JavaScript to run.</noscript>
+  <!-- script -->
+</body>
+</html>
