@@ -114,6 +114,7 @@ h1 {
   background: linear-gradient(var(--orange), var(--orange)) left bottom /
     min(100%, calc(100% * var(--knowledge) / var(--price))) 2px no-repeat;
 }
+.project:disabled { opacity: .65; }
 .project:disabled .cost { color: var(--muted); }
 .project:disabled svg { visibility: hidden; }
 .end { border-left: 4px solid var(--orange); padding-left: 15px; }
