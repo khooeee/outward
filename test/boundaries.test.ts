@@ -1,13 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { advance, launch, selectCargo, testEngine } from '../src/game/flight.ts'
-import { offered, research } from '../src/game/research.ts'
+import { offered, projects, research } from '../src/game/research.ts'
 import { restore } from '../src/game/save.ts'
 import { newGame, stage } from '../src/game/state.ts'
 
 test('an unstaffed program can earn the cost of the next upgrade by flying again', () => {
   const g = newGame()
-  for (let i = 0; i < 48; i++) testEngine(g)
+  const target = projects.chamber.knowledge + projects.fuel.knowledge + projects.tanks.knowledge
+    + projects.alloy.knowledge + projects.staging.knowledge
+  while (g.knowledge < target) assert.ok(testEngine(g) > 0)
   research(g, 'chamber')
   research(g, 'fuel')
   launch(g)

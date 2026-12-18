@@ -1,21 +1,32 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { type Contract } from '../src/game/catalog.ts'
-import { advance, launch, selectCargo, selectJob, testEngine, toggleRepeat } from '../src/game/flight.ts'
+import { advance, launch, nextTestReward, selectCargo, selectJob, testEngine, toggleRepeat } from '../src/game/flight.ts'
 import { affordable, offered, projects, research, type Tech } from '../src/game/research.ts'
 import { restore } from '../src/game/save.ts'
 import { newGame, stage, thrust, type Game } from '../src/game/state.ts'
 
+// An active player runs four manual tests per second while short on KP.
+function clickFor(g: Game, goal: number) {
+  let clicks = 0
+  while (g.knowledge < goal) {
+    assert.ok(testEngine(g) > 0, 'Engine tests must be available')
+    advance(g, 250)
+    clicks++
+  }
+  return clicks
+}
+
 function startProgram() {
   const g = newGame()
-  for (let i = 0; i < 3; i++) testEngine(g)
-  research(g, 'engineer')
-  advance(g, 27_000)
-  research(g, 'chamber')
-  research(g, 'fuel')
+  let clicks = 0
+  for (const id of ['chamber', 'engineer', 'fuel'] as const) {
+    clicks += clickFor(g, projects[id].knowledge)
+    research(g, id)
+  }
   assert.equal(thrust(g), 120)
   assert.equal(stage(g), 'space')
-  return g
+  return { g, clicks }
 }
 
 function finish(g: Game) {
@@ -29,22 +40,37 @@ function runFlight(g: Game) {
 }
 
 function reachOrbit() {
-  const g = startProgram()
+  const { g, clicks: liftoffClicks } = startProgram()
+  let clicks = liftoffClicks
   runFlight(g)
   for (const id of ['alloy', 'tanks', 'staging', 'guidance', 'vacuum'] as const) {
     assert.ok(offered(g, id))
-    while (!affordable(g, projects[id])) {
+    while (g.funds < projects[id].funds) {
       runFlight(g)
       assert.ok(g.elapsed < 240_000, 'Test flights should fund the program')
     }
+    clicks += clickFor(g, projects[id].knowledge)
     research(g, id)
     runFlight(g)
   }
   assert.equal(g.altitude, 108)
   assert.equal(g.speed, 78)
   assert.equal(stage(g), 'business')
-  return g
+  return { g, liftoffClicks, clicks }
 }
+
+test('the first purchase takes 21 manual tests, even though research appears after three', () => {
+  const g = newGame()
+  for (let i = 1; i <= 20; i++) {
+    testEngine(g)
+    assert.equal(affordable(g, projects.chamber), false)
+    assert.equal(affordable(g, projects.engineer), false)
+  }
+  testEngine(g)
+  research(g, 'chamber')
+  assert.deepEqual(g.projects, ['chamber'])
+  assert.equal(g.knowledge, 0)
+})
 
 test('research requires discovery, funds and knowledge, and charges once', () => {
   const g = newGame()
@@ -56,24 +82,31 @@ test('research requires discovery, funds and knowledge, and charges once', () =>
   testEngine(g)
   assert.equal(offered(g, 'chamber'), true)
   research(g, 'chamber')
-  assert.deepEqual(g.projects, [])
   research(g, 'engineer')
-  advance(g, 5999)
-  assert.equal(g.tests, 5)
+  assert.deepEqual(g.projects, [])
+  clickFor(g, projects.engineer.knowledge)
+  research(g, 'engineer')
+  const tests = g.tests
+  const balance = g.knowledge
+  advance(g, 1999)
+  assert.equal(g.tests, tests)
   advance(g, 1)
-  assert.equal(g.tests, 6)
-  assert.equal(g.knowledge, 6)
+  assert.equal(g.tests, tests + 1)
+  assert.equal(g.knowledge, balance + 1)
+  clickFor(g, projects.engineer.knowledge)
+  const before = g.knowledge
   research(g, 'engineer')
   assert.equal(g.funds, 8000)
-  assert.equal(g.knowledge, 6)
+  assert.equal(g.knowledge, before)
   research(g, 'fuel')
   assert.deepEqual(g.projects, ['engineer'])
 })
 
 test('launch configuration is fixed at liftoff, space precedes orbit', () => {
-  const g = startProgram()
+  const { g } = startProgram()
   runFlight(g)
   assert.equal(g.altitude, 42)
+  clickFor(g, projects.alloy.knowledge)
   launch(g)
   advance(g, 2000)
   assert.ok(affordable(g, projects.alloy))
@@ -84,6 +117,7 @@ test('launch configuration is fixed at liftoff, space precedes orbit', () => {
   assert.equal(g.altitude, 42)
   runFlight(g)
   assert.equal(g.altitude, 76)
+  clickFor(g, projects.tanks.knowledge)
   research(g, 'tanks')
   runFlight(g)
   assert.equal(stage(g), 'orbit')
@@ -91,13 +125,29 @@ test('launch configuration is fixed at liftoff, space precedes orbit', () => {
   assert.ok(offered(g, 'staging'))
 })
 
+test('six rapid manual tests pay the displayed rewards without interrupting a contract', () => {
+  const { g } = reachOrbit()
+  launch(g)
+  const flight = g.flight
+  const before = g.knowledge
+  for (let i = 0; i < 6; i++) {
+    const preview = nextTestReward(g)
+    assert.equal(testEngine(g), preview)
+  }
+  assert.equal(g.knowledge - before, 9)
+  assert.equal(g.flight, flight)
+  finish(g)
+  assert.equal(g.contracts, 1)
+})
+
 test('capacity limits, automatic launches and in-flight selection survive reloads', () => {
-  const g = reachOrbit()
+  const { g } = reachOrbit()
   selectJob(g, 'classified')
   assert.equal(g.job, 'weather')
   toggleRepeat(g)
   assert.equal(g.repeat, false)
   for (let i = 0; i < 5; i++) runFlight(g)
+  clickFor(g, projects.fairing.knowledge + projects.scheduling.knowledge)
   research(g, 'fairing')
   research(g, 'scheduling')
   toggleRepeat(g)
@@ -117,10 +167,17 @@ test('capacity limits, automatic launches and in-flight selection survive reload
 })
 
 test('the entire chapter is winnable from a fresh save within the planned time', t => {
-  const g = reachOrbit()
+  const { g, liftoffClicks, clicks } = reachOrbit()
+  t.diagnostic(`Manual clicks at 4 per second with an engineer: ${liftoffClicks} for liftoff, ${clicks} through orbit`)
+  assert.ok(liftoffClicks >= 100 && liftoffClicks <= 160)
+  assert.ok(clicks >= 400 && clicks <= 650)
   function fund(id: Tech, commercial: Contract) {
     while (!offered(g, id) || !affordable(g, projects[id])) {
       assert.ok(g.elapsed < 1_200_000, 'Progress stalled at ' + id)
+      if (g.funds >= projects[id].funds && g.knowledge < projects[id].knowledge && !g.projects.includes('cluster')) {
+        clickFor(g, projects[id].knowledge)
+        continue
+      }
       const needScience = g.knowledge < projects[id].knowledge && g.projects.includes('cluster')
       selectJob(g, needScience ? 'science' : commercial)
       runFlight(g)
@@ -139,6 +196,7 @@ test('the entire chapter is winnable from a fresh save within the planned time',
   fund('depot', 'classified')
   fund('lander', 'classified')
   assert.equal(stage(g), 'moon')
+  assert.equal(testEngine(g), 0)
   assert.equal(g.repeat, false)
   finish(g)
   assert.equal(g.flight, null)

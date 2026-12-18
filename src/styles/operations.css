@@ -42,7 +42,19 @@ h1 {
   min-height: 58px;
 }
 .primary svg { width: 23px; height: 23px; }
-.primary .detail { font: 500 13px var(--mono); margin-left: auto; }
+.primary .detail, #test-reward { font: 500 13px var(--mono); margin-left: auto; }
+#test-engine { position: relative; user-select: none; }
+.gain {
+  pointer-events: none;
+  position: absolute;
+  bottom: 100%;
+  right: 28%;
+  padding: 1px 6px;
+  font: 500 14px var(--mono);
+  color: var(--paper);
+  background: var(--ink);
+}
+.gain.bonus { color: var(--ink); background: var(--orange); }
 .primary:hover:enabled { background: #ff7947; }
 .primary:active:enabled { transform: translateY(3px); box-shadow: none; }
 .primary:disabled { background: #dedfd8; box-shadow: none; color: var(--muted); }
@@ -95,6 +107,13 @@ h1 {
   color: var(--rust);
 }
 .cost svg { width: 17px; }
+.kp {
+  display: inline-block;
+  white-space: nowrap;
+  padding-bottom: 3px;
+  background: linear-gradient(var(--orange), var(--orange)) left bottom /
+    min(100%, calc(100% * var(--knowledge) / var(--price))) 2px no-repeat;
+}
 .project:disabled .cost { color: var(--muted); }
 .project:disabled svg { visibility: hidden; }
 .end { border-left: 4px solid var(--orange); padding-left: 15px; }
