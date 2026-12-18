@@ -5,6 +5,7 @@ import { restore } from './game/save.ts'
 import { newGame } from './game/state.ts'
 import { date, element, html, label } from './ui/format.ts'
 import { icon } from './ui/icons.ts'
+import { showGain } from './ui/showGain.ts'
 import { panel } from './ui/panel.ts'
 import { reports } from './ui/reports.ts'
 import { chime } from './ui/sound.ts'
@@ -92,7 +93,7 @@ function act(action: string) {
     dialog.close()
   } else if (!paused && !dialog.open) {
     if (action === 'test') {
-      testEngine(game)
+      showGain(testEngine(game))
       activeUntil = performance.now() + 580
       if (sound) chime('fire')
     } else if (action === 'launch') {

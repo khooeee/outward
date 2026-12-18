@@ -1,5 +1,5 @@
 import { cargo, cargoIds, contractIds, contracts } from '../game/catalog.ts'
-import { payload, profile } from '../game/flight.ts'
+import { nextTestReward, payload, profile } from '../game/flight.ts'
 import { capacity, stage, type Game } from '../game/state.ts'
 import { html, label, money, element } from './format.ts'
 import { icon } from './icons.ts'
@@ -63,11 +63,15 @@ function options(g: Game) {
   return ''
 }
 
+function testButton(style: 'primary' | 'secondary') {
+  return `<button class="${style}" id="test-engine" data-action="test">
+    ${icon('fire')}Test engine <span class="detail" id="test-reward"></span></button>`
+}
+
 function action(g: Game) {
   const current = stage(g)
   if (g.settled) return `<div class="end"><b>Chapter one complete</b><p>${g.flights} flights · ${g.tests} engine tests · 6 lunar residents</p></div>`
-  if (current === 'ignition') return `<button class="primary" data-action="test">
-    ${icon('fire')}Test engine <span class="detail">+${g.tests % 6 === 5 ? 4 : 1} knowledge</span></button>`
+  if (current === 'ignition') return testButton('primary')
   if (g.flight) {
     const f = g.flight
     const name = f.kind === 'contract' ? contracts[f.job].name : f.kind === 'probe' ? 'Flight in progress'
@@ -95,11 +99,11 @@ function action(g: Game) {
 function auxiliary(g: Game) {
   switch (stage(g)) {
     case 'orbit':
-    case 'space': return `<button class="secondary" data-action="test">${icon('fire')}Test engine</button>`
+    case 'space': return testButton('secondary')
     case 'business':
-      return g.projects.includes('scheduling')
-        ? `<button class="secondary" data-action="repeat" aria-pressed="${g.repeat}">
-            <span class="switch"></span>Repeat selected contract${g.repeat ? ' · On' : ''}</button>` : ''
+      if (!g.projects.includes('scheduling')) return testButton('secondary')
+      return testButton('secondary') + `<button class="secondary" data-action="repeat" aria-pressed="${g.repeat}">
+        <span class="switch"></span>Repeat selected contract${g.repeat ? ' · On' : ''}</button>`
     case 'base': return '<button class="secondary" data-action="restart">Start a new program</button>'
     default: return ''
   }
@@ -114,6 +118,7 @@ export function panel(g: Game) {
   html('options', options(g))
   html('action', action(g))
   html('auxiliary', auxiliary(g))
+  if (!g.projects.includes('lander')) label('test-reward', '+' + nextTestReward(g) + ' KP')
   if (g.flight) {
     const left = g.flight.end - g.elapsed
     label('countdown', Math.ceil(left / 1000) + 's')

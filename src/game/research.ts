@@ -17,68 +17,68 @@ type Project = {
 export const projects = {
   chamber: {
     title: 'Reinforced chamber', effect: 'Withstand higher pressure. +30 kN thrust.',
-    funds: 0, knowledge: 5, available: g => g.tests >= 3,
+    funds: 0, knowledge: 30, available: g => g.tests >= 3,
   },
   engineer: {
     title: 'Hire an engineer', effect: 'Run one automatic test every 2 seconds.',
-    funds: 2_000, knowledge: 3, available: g => g.tests >= 3,
+    funds: 2_000, knowledge: 60, available: g => g.tests >= 3,
   },
   fuel: {
     title: 'Liquid propellant', effect: 'Switch to liquid fuel. +50 kN thrust.',
-    funds: 2_000, knowledge: 14, available: g => g.projects.includes('chamber'),
+    funds: 2_000, knowledge: 120, available: g => g.projects.includes('chamber'),
   },
   tanks: {
     title: 'Extended tanks', effect: 'Carry more fuel. +32 km altitude.',
-    funds: 4_000, knowledge: 18, available: g => g.flights > 0,
+    funds: 4_000, knowledge: 120, available: g => g.flights > 0,
   },
   alloy: {
     title: 'Alloy airframe', effect: 'Shed dead weight. +34 km altitude.',
-    funds: 3_000, knowledge: 14, available: g => g.flights > 0,
+    funds: 3_000, knowledge: 90, available: g => g.flights > 0,
   },
   staging: {
     title: 'Stage separation', effect: 'Drop empty tanks. +3.2 km/s.',
-    funds: 8_000, knowledge: 30, available: g => g.altitude >= 100,
+    funds: 8_000, knowledge: 150, available: g => g.altitude >= 100,
   },
   guidance: {
     title: 'Guidance computer', effect: 'Turn downrange at speed. +2.8 km/s.',
-    funds: 8_000, knowledge: 32, available: g => g.altitude >= 100,
+    funds: 8_000, knowledge: 180, available: g => g.altitude >= 100,
   },
   vacuum: {
     title: 'Vacuum nozzle', effect: 'Improve upper stage efficiency. +1.4 km/s.',
-    funds: 10_000, knowledge: 38, available: g => g.projects.includes('staging'),
+    funds: 10_000, knowledge: 210, available: g => g.projects.includes('staging'),
   },
   fairing: {
     title: 'Wide fairing', effect: 'Carry communications satellites. 300 kg.',
-    funds: 100_000, knowledge: 12, available: g => g.contracts >= 1,
+    funds: 100_000, knowledge: 90, available: g => g.contracts >= 1,
   },
   scheduling: {
     title: 'Launch operations', effect: 'Automatically repeat the selected contract.',
-    funds: 150_000, knowledge: 30, available: g => g.contracts >= 3,
+    funds: 150_000, knowledge: 120, available: g => g.contracts >= 3,
   },
   cluster: {
     title: 'Engine cluster', effect: 'Launch science missions. 500 kg.',
-    funds: 350_000, knowledge: 35, available: g => g.projects.includes('fairing'),
+    funds: 350_000, knowledge: 180, available: g => g.projects.includes('fairing'),
   },
   heavy: {
     title: 'Heavy lift', effect: 'Take on classified contracts. 800 kg.',
-    funds: 800_000, knowledge: 150, available: g => g.projects.includes('cluster'),
+    funds: 800_000, knowledge: 300, available: g => g.projects.includes('cluster'),
   },
   reuse: {
     title: 'Reusable boosters', effect: 'Recover the first stage. Twice as many flights.',
-    funds: 1_300_000, knowledge: 140, available: g => g.contracts >= 20,
+    funds: 1_300_000, knowledge: 360, available: g => g.contracts >= 20,
   },
   workshop: {
     title: 'Orbital assembly', effect: 'Build a workshop above Earth for lunar missions.',
-    funds: 2_000_000, knowledge: 260, available: g => g.projects.includes('heavy'),
+    funds: 2_000_000, knowledge: 480, available: g => g.projects.includes('heavy'),
   },
   depot: {
     title: 'Orbital refueling', effect: 'Use recovered boosters to supply a fuel depot.',
-    funds: 3_000_000, knowledge: 410,
+    funds: 3_000_000, knowledge: 650,
     available: g => g.projects.includes('reuse') && g.projects.includes('workshop'),
   },
   lander: {
     title: 'Lunar lander', effect: 'Open a 1,000 kg cargo route to the Moon.',
-    funds: 4_000_000, knowledge: 480, available: g => g.projects.includes('depot'),
+    funds: 4_000_000, knowledge: 800, available: g => g.projects.includes('depot'),
   },
 } satisfies Record<Tech, Project>
 

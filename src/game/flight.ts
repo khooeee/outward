@@ -1,13 +1,18 @@
 import { cargo, cargoIds, contracts, type Cargo, type Contract } from './catalog.ts'
 import { capacity, record, stage, type Game, type Mission } from './state.ts'
 
-export function testEngine(g: Game, manual = true) {
-  if ((g.speed >= 78 && manual) || g.settled || g.projects.includes('lander')) return
+export function nextTestReward(g: Game) {
+  return g.tests % 6 === 5 ? 4 : 1
+}
+
+export function testEngine(g: Game) {
+  if (g.settled || g.projects.includes('lander')) return 0
+  const earned = nextTestReward(g)
   g.tests++
-  const failure = g.tests % 6 === 0
-  g.knowledge += failure ? 4 : 1
+  g.knowledge += earned
   if (g.tests === 3) record(g, 'Telemetry received. Research is now available.', true)
-  if (failure && g.tests <= 12) record(g, 'Engine disassembled itself. The data survived. +4 knowledge.')
+  if (earned > 1 && g.tests <= 12) record(g, 'Engine disassembled itself. The data survived. +4 knowledge.')
+  return earned
 }
 
 export function profile(g: Game) {
@@ -123,7 +128,7 @@ export function advance(g: Game, milliseconds: number) {
     const next = Math.min(end, testing ? g.nextTest : Infinity, g.flight?.end ?? Infinity)
     g.elapsed = next
     if (testing && next === g.nextTest) {
-      testEngine(g, false)
+      testEngine(g)
       g.nextTest += 2000
     }
     if (g.flight && next === g.flight.end) complete(g, g.flight)
