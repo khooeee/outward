@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { type Contract } from '../src/game/catalog.ts'
-import { advance, launch, nextTestReward, selectCargo, selectJob, testEngine, toggleRepeat } from '../src/game/flight.ts'
-import { affordable, offered, projects, research, type Tech } from '../src/game/research.ts'
+import { advance, launch, launchCost, nextTestReward, selectCargo, selectJob, testEngine, toggleRepeat } from '../src/game/flight.ts'
+import { affordable, offered, projects, research, royalties, type Tech } from '../src/game/research.ts'
 import { restore } from '../src/game/save.ts'
 import { newGame, stage, thrust, type Game } from '../src/game/state.ts'
 
@@ -34,7 +34,15 @@ function finish(g: Game) {
   advance(g, g.flight.end - g.elapsed)
 }
 
+function saveUp(g: Game, need = 0) {
+  while (g.funds < Math.max(launchCost(g), need)) {
+    assert.ok(g.elapsed < 2_000_000, 'Funding stalled')
+    advance(g, 30_000)
+  }
+}
+
 function runFlight(g: Game) {
+  saveUp(g)
   launch(g)
   finish(g)
 }
@@ -95,8 +103,9 @@ test('research requires discovery, funds and knowledge, and charges once', () =>
   assert.equal(g.knowledge, balance + 1)
   clickFor(g, projects.engineer.knowledge)
   const before = g.knowledge
+  const funds = g.funds
   research(g, 'engineer')
-  assert.equal(g.funds, 8000)
+  assert.equal(g.funds, funds)
   assert.equal(g.knowledge, before)
   research(g, 'fuel')
   assert.deepEqual(g.projects, ['engineer'])
@@ -127,6 +136,7 @@ test('launch configuration is fixed at liftoff, space precedes orbit', () => {
 
 test('six rapid manual tests pay the displayed rewards without interrupting a contract', () => {
   const { g } = reachOrbit()
+  saveUp(g)
   launch(g)
   const flight = g.flight
   const before = g.knowledge
@@ -149,9 +159,12 @@ test('capacity limits, automatic launches and in-flight selection survive reload
   for (let i = 0; i < 5; i++) runFlight(g)
   clickFor(g, projects.fairing.knowledge + projects.scheduling.knowledge)
   research(g, 'fairing')
+  saveUp(g, projects.scheduling.funds)
   research(g, 'scheduling')
+  saveUp(g)
   toggleRepeat(g)
   const before = g.funds
+  const t0 = g.elapsed
   advance(g, 3456)
   selectJob(g, 'telecom')
   const reloaded = restore(JSON.stringify(g))
@@ -159,7 +172,8 @@ test('capacity limits, automatic launches and in-flight selection survive reload
   for (let i = 0; i < 24544; i += 1) advance(g, 1)
   assert.deepEqual(reloaded, g)
   assert.equal(g.contracts, 7)
-  assert.equal(g.funds, before + 50_000 + 120_000)
+  const months = Math.floor(g.elapsed / 1000) - Math.floor(t0 / 1000)
+  assert.equal(g.funds, before + 50_000 + royalties(g) * months)
   toggleRepeat(g)
   finish(g)
   assert.equal(g.flight, null)
@@ -178,7 +192,7 @@ test('the entire chapter is winnable from a fresh save within the planned time',
         clickFor(g, projects[id].knowledge)
         continue
       }
-      const needScience = g.knowledge < projects[id].knowledge && g.projects.includes('cluster')
+      const needScience = g.funds >= projects[id].funds && g.knowledge < projects[id].knowledge && g.projects.includes('cluster')
       selectJob(g, needScience ? 'science' : commercial)
       runFlight(g)
     }
@@ -198,7 +212,7 @@ test('the entire chapter is winnable from a fresh save within the planned time',
   assert.equal(stage(g), 'moon')
   assert.equal(testEngine(g), 0)
   assert.equal(g.repeat, false)
-  finish(g)
+  if (g.flight) finish(g)
   assert.equal(g.flight, null)
   t.diagnostic('Lunar cargo unlocked after ' + g.elapsed / 1000 + ' seconds at 1×')
   launch(g)
@@ -207,6 +221,7 @@ test('the entire chapter is winnable from a fresh save within the planned time',
   selectCargo(g, 'solar')
   selectCargo(g, 'lab')
   assert.deepEqual(g.manifest, ['rover', 'solar'])
+  saveUp(g)
   launch(g)
   selectCargo(g, 'rover')
   assert.deepEqual(g.manifest, ['rover', 'solar'])
@@ -222,6 +237,7 @@ test('the entire chapter is winnable from a fresh save within the planned time',
   runFlight(saved)
   assert.equal(saved.delivered.length, 5)
   assert.equal(saved.settled, false)
+  saveUp(saved)
   launch(saved)
   assert.equal(saved.flight?.kind, 'crew')
   advance(saved, 7999)

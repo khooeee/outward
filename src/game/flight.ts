@@ -1,4 +1,5 @@
 import { cargo, cargoIds, contracts, type Cargo, type Contract } from './catalog.ts'
+import { royalties } from './research.ts'
 import { capacity, record, stage, type Game, type Mission } from './state.ts'
 
 export function nextTestReward(g: Game) {
@@ -47,23 +48,41 @@ function depart(g: Game, mission: Mission, seconds: number) {
   g.flight = { ...mission, start: g.elapsed, end: g.elapsed + seconds * 1000 }
 }
 
+export function launchCost(g: Game) {
+  switch (stage(g)) {
+    case 'business': return contracts[g.job].kg * 200
+    case 'moon': return g.delivered.length === cargoIds.length ? 200_000 : 75_000
+    default: return 0
+  }
+}
+
 export function launch(g: Game) {
   if (g.flight) return
-  switch (stage(g)) {
-    case 'space':
-    case 'orbit':
-      depart(g, { kind: 'probe', ...profile(g) }, 7)
-      break
-    case 'business':
-      depart(g, { kind: 'contract', job: g.job }, g.projects.includes('reuse') ? 7 : 14)
-      break
-    case 'moon': {
-      const duration = g.delivered.includes('relay') ? 8 : 16
-      if (g.delivered.length === cargoIds.length) depart(g, { kind: 'crew' }, duration)
-      else if (g.manifest.length > 0) depart(g, { kind: 'delivery', manifest: g.manifest }, duration)
-      break
-    }
+  const current = stage(g)
+  let mission: Mission | null = null
+  let seconds = 0
+  if (current === 'space' || current === 'orbit') {
+    mission = { kind: 'probe', ...profile(g) }
+    seconds = 7
+  } else if (current === 'business') {
+    mission = { kind: 'contract', job: g.job }
+    seconds = g.projects.includes('reuse') ? 7 : 14
+  } else if (current === 'moon') {
+    seconds = g.delivered.includes('relay') ? 8 : 16
+    if (g.delivered.length === cargoIds.length) mission = { kind: 'crew' }
+    else if (g.manifest.length > 0) mission = { kind: 'delivery', manifest: g.manifest }
   }
+  if (!mission) return
+  const cost = launchCost(g)
+  if (cost > g.funds) {
+    if (g.repeat) {
+      g.repeat = false
+      record(g, 'Repeat launches paused. Funding can’t cover another flight.')
+    }
+    return
+  }
+  g.funds -= cost
+  depart(g, mission, seconds)
 }
 
 function probeResult(g: Game, altitude: number, speed: number) {
@@ -124,9 +143,11 @@ export function advance(g: Game, milliseconds: number) {
   if (g.settled || milliseconds <= 0) return
   const end = g.elapsed + milliseconds
   while (g.elapsed < end && !g.settled) {
+    const month = Math.floor(g.elapsed / 1000) * 1000 + 1000
     const testing = g.projects.includes('engineer') && !g.projects.includes('lander')
-    const next = Math.min(end, testing ? g.nextTest : Infinity, g.flight?.end ?? Infinity)
+    const next = Math.min(end, month, testing ? g.nextTest : Infinity, g.flight?.end ?? Infinity)
     g.elapsed = next
+    if (next === month) g.funds = Math.max(0, g.funds + royalties(g))
     if (testing && next === g.nextTest) {
       testEngine(g)
       g.nextTest += 2000
