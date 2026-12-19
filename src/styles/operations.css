@@ -43,7 +43,8 @@ h1 {
 }
 .primary svg { width: 23px; height: 23px; }
 .primary .detail, #test-reward { font: 500 13px var(--mono); margin-left: auto; }
-#test-engine { position: relative; user-select: none; }
+#pitch-reward { font: 500 13px var(--mono); }
+#test-engine, #pitch-funds { position: relative; user-select: none; }
 .gain {
   pointer-events: none;
   position: absolute;

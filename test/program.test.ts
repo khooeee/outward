@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { type Contract } from '../src/game/catalog.ts'
-import { advance, launch, launchCost, nextTestReward, selectCargo, selectJob, testEngine, toggleRepeat } from '../src/game/flight.ts'
+import { advance, launch, launchCost, nextTestReward, pitch, selectCargo, selectJob, testEngine, toggleRepeat } from '../src/game/flight.ts'
 import { affordable, offered, projects, research, royalties, type Tech } from '../src/game/research.ts'
 import { restore } from '../src/game/save.ts'
 import { newGame, stage, thrust, type Game } from '../src/game/state.ts'
@@ -66,6 +66,16 @@ function reachOrbit() {
   assert.equal(stage(g), 'business')
   return { g, liftoffClicks, clicks }
 }
+
+test('pitching investors earns funds until the program settles', () => {
+  const g = newGame()
+  const before = g.funds
+  assert.equal(pitch(g), 250)
+  assert.equal(g.funds, before + 250)
+  g.settled = true
+  assert.equal(pitch(g), 0)
+  assert.equal(g.funds, before + 250)
+})
 
 test('the first purchase takes 21 manual tests, even though research appears after three', () => {
   const g = newGame()

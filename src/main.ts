@@ -1,9 +1,9 @@
 import { cargoIds, contractIds } from './game/catalog.ts'
-import { advance, launch, selectCargo, selectJob, testEngine, toggleRepeat } from './game/flight.ts'
+import { advance, launch, pitch, selectCargo, selectJob, testEngine, toggleRepeat } from './game/flight.ts'
 import { research, techIds } from './game/research.ts'
 import { restore } from './game/save.ts'
 import { newGame } from './game/state.ts'
-import { date, element, html, label } from './ui/format.ts'
+import { date, element, html, label, money } from './ui/format.ts'
 import { icon } from './ui/icons.ts'
 import { showGain } from './ui/showGain.ts'
 import { panel } from './ui/panel.ts'
@@ -96,6 +96,10 @@ function act(action: string) {
       showGain(testEngine(game))
       activeUntil = performance.now() + 580
       if (sound) chime('fire')
+    } else if (action === 'pitch') {
+      const amount = pitch(game)
+      showGain(amount, 'pitch-funds', '+' + money(amount))
+      if (sound) chime('research')
     } else if (action === 'launch') {
       launch(game)
       if (sound) chime('launch')
