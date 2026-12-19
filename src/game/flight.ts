@@ -6,6 +6,18 @@ export function nextTestReward(g: Game) {
   return g.tests % 6 === 5 ? 4 : 1
 }
 
+export function pitchReward(g: Game) {
+  if (g.settled) return 0
+  const current = stage(g)
+  return current === 'moon' ? 1_000 : current === 'business' ? 500 : 250
+}
+
+export function pitch(g: Game) {
+  const amount = pitchReward(g)
+  g.funds += amount
+  return amount
+}
+
 export function testEngine(g: Game) {
   if (g.settled || g.projects.includes('lander')) return 0
   const earned = nextTestReward(g)

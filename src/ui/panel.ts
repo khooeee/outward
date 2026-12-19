@@ -1,5 +1,5 @@
 import { cargo, cargoIds, contractIds, contracts } from '../game/catalog.ts'
-import { launchCost, nextTestReward, payload, profile } from '../game/flight.ts'
+import { launchCost, nextTestReward, payload, pitchReward, profile } from '../game/flight.ts'
 import { royalties } from '../game/research.ts'
 import { capacity, stage, type Game } from '../game/state.ts'
 import { html, label, money, element } from './format.ts'
@@ -104,16 +104,25 @@ function action(g: Game) {
     ${icon('launch')}${verb}<span class="detail">${detail}</span></button>`
 }
 
+function pitchButton() {
+  return `<button class="secondary" id="pitch-funds" data-action="pitch">
+    ${icon('money')}Pitch investors <span class="detail" id="pitch-reward"></span></button>`
+}
+
 function auxiliary(g: Game) {
+  const pitch = g.settled ? '' : pitchButton()
   switch (stage(g)) {
+    case 'ignition': return pitch
     case 'orbit':
-    case 'space': return testButton('secondary')
-    case 'business':
-      if (!g.projects.includes('scheduling')) return testButton('secondary')
-      return testButton('secondary') + `<button class="secondary" data-action="repeat" aria-pressed="${g.repeat}">
-        <span class="switch"></span>Repeat selected contract${g.repeat ? ' · On' : ''}</button>`
+    case 'space': return testButton('secondary') + pitch
+    case 'business': {
+      const repeat = g.projects.includes('scheduling')
+        ? `<button class="secondary" data-action="repeat" aria-pressed="${g.repeat}">
+            <span class="switch"></span>Repeat selected contract${g.repeat ? ' · On' : ''}</button>` : ''
+      return testButton('secondary') + repeat + pitch
+    }
+    case 'moon': return pitch
     case 'base': return '<button class="secondary" data-action="restart">Start a new program</button>'
-    default: return ''
   }
 }
 
@@ -126,6 +135,7 @@ export function panel(g: Game) {
   html('options', options(g))
   html('action', action(g))
   html('auxiliary', auxiliary(g))
+  if (!g.settled) label('pitch-reward', '+' + money(pitchReward(g)))
   if (!g.projects.includes('lander')) label('test-reward', '+' + nextTestReward(g) + ' KP')
   if (g.flight) {
     const left = g.flight.end - g.elapsed
