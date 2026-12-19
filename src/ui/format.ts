@@ -1,4 +1,4 @@
-export const money = (value: number) => '$' + value.toLocaleString('en-US')
+export const money = (value: number) => (value < 0 ? '-$' : '$') + Math.abs(value).toLocaleString('en-US')
 
 const months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
 export function date(elapsed: number) {

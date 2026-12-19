@@ -99,7 +99,7 @@ function action(g: Game) {
     detail = (ready ? '6 settlers' : payload(g.manifest) + ' kg') + ' · ' + money(cost)
     disabled = !ready && !g.manifest.length
   }
-  disabled = disabled || g.funds < cost
+  disabled = disabled || (cost > g.funds && current !== 'space' && current !== 'orbit')
   return `<button class="primary" data-action="launch" ${disabled ? 'disabled' : ''}>
     ${icon('launch')}${verb}<span class="detail">${detail}</span></button>`
 }
