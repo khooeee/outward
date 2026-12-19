@@ -107,12 +107,16 @@ h1 {
   color: var(--rust);
 }
 .cost svg { width: 17px; }
-.kp {
+.kp, .usd {
   display: inline-block;
   white-space: nowrap;
   padding-bottom: 3px;
   background: linear-gradient(var(--orange), var(--orange)) left bottom /
     min(100%, calc(100% * var(--knowledge) / var(--price))) 2px no-repeat;
+}
+.usd {
+  background: linear-gradient(var(--orange), var(--orange)) left bottom /
+    min(100%, calc(100% * var(--funds) / var(--price))) 2px no-repeat;
 }
 .project:disabled { opacity: .65; }
 .project:disabled .cost { color: var(--muted); }
