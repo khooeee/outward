@@ -1,5 +1,6 @@
 import { cargo, cargoIds, contractIds, contracts } from '../game/catalog.ts'
-import { nextTestReward, payload, profile } from '../game/flight.ts'
+import { launchCost, nextTestReward, payload, profile } from '../game/flight.ts'
+import { royalties } from '../game/research.ts'
 import { capacity, stage, type Game } from '../game/state.ts'
 import { html, label, money, element } from './format.ts'
 import { icon } from './icons.ts'
@@ -19,7 +20,7 @@ function objective(g: Game): [string, string] {
       if (!g.projects.includes('heavy')) return ['Open for business', 'Expand payload capacity to unlock new contracts. Fly observatories to earn knowledge.']
       if (g.contracts >= 20 && !g.projects.includes('reuse')) return ['The cost of flight', 'Research reusable boosters to cut turnaround time in half.']
       if (!g.projects.includes('reuse')) return ['The cost of flight', 'Each contract discards a booster. Recover one after 20 contracts to double your launch rate.']
-      return ['Beyond Earth', 'Assemble a lunar lander in orbit. Balance commercial income with research flights to fund the journey.']
+      return ['Beyond Earth', 'Assemble a lunar lander in orbit. Every launch has a price — keep a reserve for the Moon.']
     case 'moon': return g.delivered.length === cargoIds.length
       ? ['Crew cleared', 'Power, water ice, shelter, surveys and communications are in place. Six volunteers await your signal.']
       : ['Moonbound', 'Equip Tranquility Base for its first crew. Send all five systems over multiple flights, up to 1,000 kg at a time.']
@@ -34,10 +35,14 @@ function row(symbol: Parameters<typeof icon>[0], name: string, value: string) {
 function stats(g: Game) {
   if (g.settled) return row('battery', 'Power generation', '12 kW') + row('water', 'Water reserves', '68 days')
     + row('launch', 'Earth dependency', '100%')
-  if (stage(g) === 'moon') return row('launch', 'Delivered', payload(g.delivered).toLocaleString('en-US') + ' kg')
+  if (stage(g) === 'moon') return row('money', 'Funding', money(g.funds))
+    + row('launch', 'Delivered', payload(g.delivered).toLocaleString('en-US') + ' kg')
+    + row('spark', 'Licensing', '+' + money(royalties(g)) + '/mo')
+  const passive = royalties(g)
   return row('money', 'Funding', money(g.funds)) + row('science', 'Knowledge', g.knowledge.toLocaleString('en-US') + ' KP')
-    + (stage(g) === 'business' ? row('launch', 'Payload capacity', capacity(g) + ' kg')
-      : g.projects.includes('engineer') ? row('crew', 'Engineer', '1 test / 2s') : '')
+    + (stage(g) === 'business' ? row('launch', 'Payload capacity', capacity(g) + ' kg') : '')
+    + (passive > 0 ? row('spark', 'Licensing', '+' + money(passive) + '/mo') : '')
+    + (g.projects.includes('engineer') && stage(g) !== 'moon' && stage(g) !== 'base' ? row('crew', 'Engineer', '1 test / 2s') : '')
 }
 
 function options(g: Game) {
@@ -81,17 +86,20 @@ function action(g: Game) {
   let verb = 'Launch rocket'
   let detail = profile(g).altitude + ' km'
   let disabled = false
-  if (current === 'orbit') detail = (profile(g).speed / 10).toFixed(1) + ' km/s'
+  const cost = launchCost(g)
+  if (cost) detail += ' · ' + money(cost)
+  if (current === 'orbit') detail = (profile(g).speed / 10).toFixed(1) + ' km/s' + (cost ? ' · ' + money(cost) : '')
   if (current === 'business') {
     verb = 'Launch contract'
-    detail = g.projects.includes('reuse') ? '7s' : '14s'
+    detail = (g.projects.includes('reuse') ? '7s' : '14s') + ' · ' + money(cost)
   }
   if (current === 'moon') {
     const ready = g.delivered.length === cargoIds.length
     verb = ready ? 'Send first crew' : 'Launch lander'
-    detail = ready ? '6 settlers' : payload(g.manifest) + ' kg'
+    detail = (ready ? '6 settlers' : payload(g.manifest) + ' kg') + ' · ' + money(cost)
     disabled = !ready && !g.manifest.length
   }
+  disabled = disabled || g.funds < cost
   return `<button class="primary" data-action="launch" ${disabled ? 'disabled' : ''}>
     ${icon('launch')}${verb}<span class="detail">${detail}</span></button>`
 }
