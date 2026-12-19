@@ -50,6 +50,8 @@ function depart(g: Game, mission: Mission, seconds: number) {
 
 export function launchCost(g: Game) {
   switch (stage(g)) {
+    case 'space':
+    case 'orbit': return 1_000
     case 'business': return contracts[g.job].kg * 200
     case 'moon': return g.delivered.length === cargoIds.length ? 200_000 : 75_000
     default: return 0
@@ -74,7 +76,7 @@ export function launch(g: Game) {
   }
   if (!mission) return
   const cost = launchCost(g)
-  if (cost > g.funds) {
+  if (cost > g.funds && mission.kind !== 'probe') {
     if (g.repeat) {
       g.repeat = false
       record(g, 'Repeat launches paused. Funding can’t cover another flight.')
@@ -147,7 +149,7 @@ export function advance(g: Game, milliseconds: number) {
     const testing = g.projects.includes('engineer') && !g.projects.includes('lander')
     const next = Math.min(end, month, testing ? g.nextTest : Infinity, g.flight?.end ?? Infinity)
     g.elapsed = next
-    if (next === month) g.funds = Math.max(0, g.funds + royalties(g))
+    if (next === month) g.funds += royalties(g)
     if (testing && next === g.nextTest) {
       testEngine(g)
       g.nextTest += 2000

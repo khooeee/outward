@@ -24,7 +24,8 @@ export function restore(input: string | null): Game {
   if (!input) return newGame()
   try {
     const g: Game = JSON.parse(input)
-    if ([g.elapsed, g.funds, g.knowledge, g.tests, g.nextTest, g.altitude, g.speed, g.flights, g.contracts].every(integer)
+    if ([g.elapsed, g.knowledge, g.tests, g.nextTest, g.altitude, g.speed, g.flights, g.contracts].every(integer)
+      && Number.isSafeInteger(g.funds)
       && typeof g.settled === 'boolean' && typeof g.repeat === 'boolean' && contractIds.includes(g.job)
       && subset(g.projects, techIds)
       && (!g.projects.includes('lander') || g.speed >= 78)
