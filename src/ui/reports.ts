@@ -16,7 +16,7 @@ function research(g: Game) {
   }
   return head + available.map(id => {
     const p = projects[id]
-    const funds = p.funds ? money(p.funds) + ' + ' : ''
+    const funds = p.funds ? `<span class="usd" style="--price:${p.funds}">${money(p.funds)}</span> + ` : ''
     return `<button class="project row" data-action="buy-${id}" ${affordable(g, p) ? '' : 'disabled'}>
       <span><b>${p.title}</b><small>${p.effect}</small></span>
       <span class="cost"><span>${funds}<span class="kp" style="--price:${p.knowledge}">${p.knowledge} KP</span></span>${icon('arrow')}</span>
@@ -30,6 +30,7 @@ let showingAll = false
 export function reports(g: Game, expanded: boolean) {
   html('research', research(g))
   element('research').style.setProperty('--knowledge', String(g.knowledge))
+  element('research').style.setProperty('--funds', String(g.funds))
   if (lastEntry === g.log[0] && expanded === showingAll) return
   lastEntry = g.log[0]
   showingAll = expanded
