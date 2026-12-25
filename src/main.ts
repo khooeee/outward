@@ -1,5 +1,7 @@
 import { cargoIds, contractIds } from './game/catalog.ts'
 import { advance, launch, pitch, selectCargo, selectJob, testEngine, toggleRepeat } from './game/flight.ts'
+import { catchFish, sellFish } from './game/fishing.ts'
+import { pondIds } from './game/ponds.ts'
 import { research, techIds } from './game/research.ts'
 import { restore } from './game/save.ts'
 import { newGame } from './game/state.ts'
@@ -106,9 +108,19 @@ function act(action: string) {
     } else if (action === 'repeat') toggleRepeat(game)
     else if (action === 'log') expanded = !expanded
     else {
+      const pond = pondIds.find(id => action === 'fish-' + id)
+      const sale = pondIds.find(id => action === 'sell-' + id)
       const project = techIds.find(id => action === 'buy-' + id)
       const job = contractIds.find(id => action === 'job-' + id)
       const item = cargoIds.find(id => action === 'cargo-' + id)
+      if (pond) {
+        catchFish(game, pond)
+        if (sound) chime('research')
+      }
+      if (sale) {
+        const amount = sellFish(game, sale)
+        if (amount && sound) chime('success')
+      }
       if (project) {
         research(game, project)
         if (sound) chime('research')
