@@ -18,6 +18,7 @@ Node >= 22.18. The game is a single HTML file; no framework, no server.
 - **Launch costs** (`launchCost` in `src/game/flight.ts`): test/probe flights $1,000, contracts $200 per kg of payload, lunar deliveries $75,000, crew flight $200,000. The cost is shown on the launch button and deducted only when a mission actually departs.
 - **Probe flights may overdraw** — they can push funds negative because they are experiments. Contract and lunar launches require `funds >= cost`; if repeat mode can't cover the next flight it pauses with a log entry.
 - **Pitch investors** earns funds per click: $250 early, $500 in the contract era, $1,000 on the Moon.
+- **Pond fishing** catches minnows at Willow Pond and trout at Blue Pond. Fish stay in inventory until **Sell** sells the whole pond batch. Each fish pays 2× or 3× the current Pitch investors reward, respectively. Fishing closes after the chapter ends.
 - Time scale: 1000 ms of elapsed time = 1 month = 1 real second at 1x.
 
 ## Code map
@@ -25,9 +26,12 @@ Node >= 22.18. The game is a single HTML file; no framework, no server.
 - `src/game/state.ts` — Game state, stages (`ignition` → `space` → `orbit` → `business` → `moon` → `base`), thrust/capacity.
 - `src/game/research.ts` — tech catalog, costs, royalties.
 - `src/game/flight.ts` — launches, mission resolution, monthly royalties tick, pitching.
+- `src/game/ponds.ts` — pond and fish catalog.
+- `src/game/fishing.ts` — catches, inventory sales, and fish prices.
 - `src/game/catalog.ts` — contracts and lunar cargo.
-- `src/game/save.ts` — save validation; funds may be negative, everything else is non-negative integers.
-- `src/ui` — panel (objective/stats/actions), reports (research + log), telemetry (scene + readings).
+- `src/game/save.ts` — save validation and old-save fish migration; funds may be negative, everything else is non-negative integers.
+- `src/ui` — panel (objective/stats/actions), fishing panel, reports (research + log), telemetry (scene + readings).
+- `src/styles/fishing.css` — pond controls and responsive layout.
 
 ## Conventions
 

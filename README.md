@@ -17,6 +17,8 @@ Open **dist/outward.html** in a browser. The file includes the game, illustratio
 
 Use **Test engine** to collect knowledge and **Pitch investors** to raise funds. Research appears as you encounter new problems. The clock starts on the first test and stops when you hide the tab. Click **1×** to change speed. Mission control has a reset option.
 
+Use **Catch** at **Willow Pond** or **Blue Pond** to collect fish. **Sell** sells the whole batch: minnows pay 2× the current Pitch investors reward, and trout pay 3×. Catch several fish before selling for the best return.
+
 Progress saves locally when the browser allows storage. Keep using the same browser and file location to resume a program. Moving the file or clearing browser data can separate you from your save.
 
 ## Development

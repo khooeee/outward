@@ -1,0 +1,29 @@
+#fishing { margin-top: 36px; }
+#fishing:empty { display: none; }
+#fishing .micro { color: var(--muted); font-size: 10px; }
+.pond {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--faint);
+}
+.pond-label strong { display: block; font-size: 15px; }
+.pond-label small { display: block; color: var(--muted); font: 500 11px var(--mono); }
+.pond-action {
+  width: auto;
+  min-width: 72px;
+  margin-top: 0;
+  padding: 8px 9px;
+  font-size: 13px;
+  gap: 5px;
+}
+.pond-action svg { width: 16px; height: 16px; }
+.pond-action .detail { font: 500 11px var(--mono); }
+.pond-action:disabled { opacity: .45; }
+@media (max-width: 520px) {
+  .pond { grid-template-columns: 1fr 1fr; }
+  .pond-label { grid-column: 1 / -1; }
+  .pond-action { width: 100%; }
+}

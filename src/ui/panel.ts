@@ -4,6 +4,7 @@ import { royalties } from '../game/research.ts'
 import { capacity, stage, type Game } from '../game/state.ts'
 import { html, label, money, element } from './format.ts'
 import { icon } from './icons.ts'
+import { fishingPanel } from './fishing.ts'
 
 function objective(g: Game): [string, string] {
   switch (stage(g)) {
@@ -135,6 +136,7 @@ export function panel(g: Game) {
   html('options', options(g))
   html('action', action(g))
   html('auxiliary', auxiliary(g))
+  html('fishing', fishingPanel(g))
   if (!g.settled) label('pitch-reward', '+' + money(pitchReward(g)))
   if (!g.projects.includes('lander')) label('test-reward', '+' + nextTestReward(g) + ' KP')
   if (g.flight) {

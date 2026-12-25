@@ -1,4 +1,5 @@
 import type { Cargo, Contract } from './catalog.ts'
+import type { Pond } from './ponds.ts'
 import type { Tech } from './research.ts'
 
 export type Mission = { kind: 'probe', altitude: number, speed: number }
@@ -9,6 +10,7 @@ export type Mission = { kind: 'probe', altitude: number, speed: number }
 export type Game = {
   elapsed: number
   funds: number
+  fish: Record<Pond, number>
   knowledge: number
   tests: number
   nextTest: number
@@ -29,6 +31,7 @@ export type Game = {
 export function newGame(): Game {
   return {
     elapsed: 0, funds: 10_000, knowledge: 0, tests: 0, nextTest: 0,
+    fish: { willow: 0, blue: 0 },
     projects: [], altitude: 0, speed: 0, flights: 0, contracts: 0,
     job: 'weather', repeat: false, flight: null, manifest: [], delivered: [], settled: false,
     log: [
